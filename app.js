@@ -29,6 +29,7 @@
   // ---------- Estado ----------
   let modo = "rocio";           // "rocio" o "tomas"
   let puertas = {};             // dia -> contenido
+  let aperturas = {};           // dia -> fecha en que Rocío lo abrió (solo lo ve Tomás)
 
   let abiertas = [];
   try { abiertas = JSON.parse(localStorage.getItem(CLAVE_ABIERTAS)) || []; } catch (e) { abiertas = []; }
@@ -80,7 +81,26 @@
       return;
     }
     data.forEach((p) => { puertas[p.dia] = p; });
+
+    aperturas = {};
+    if (modo === "tomas") {
+      const r = await db.from("aperturas").select("*");
+      if (!r.error) r.data.forEach((a) => { aperturas[a.dia] = new Date(a.abierto_en); });
+    }
   }
+
+  // Avisa a Tomás que Rocío abrió una sorpresa (solo la primera vez).
+  async function registrarApertura(dia) {
+    if (!db) return;
+    const { data } = await db.auth.getSession();
+    if (data.session) return; // es Tomás mirando como Rocío: no cuenta
+    await db.from("aperturas").insert({ dia }); // si ya estaba registrada, no pasa nada
+  }
+
+  const formatoFecha = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long" });
+  const formatoHora = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  // "sábado 5 de diciembre a las 09:14"
+  const formatoApertura = { format: (d) => formatoFecha.format(d).replace(",", "") + " a las " + formatoHora.format(d) };
 
   // ---------- Calendario ----------
   const candadoSVG = '<svg class="candado" viewBox="0 0 16 20" aria-hidden="true"><rect x="1" y="8" width="14" height="11" rx="2" fill="currentColor"/><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -130,7 +150,16 @@
 
     if (editando) {
       const llenas = Object.keys(puertas).length;
-      $("bajada").textContent = "Tenés " + llenas + " de 24 sorpresas listas. Los que se ven transparentes están vacíos.";
+      const dias = Object.keys(aperturas).map(Number);
+      let txt = "Tenés " + llenas + " de 24 sorpresas listas. Las transparentes están vacías.";
+      if (dias.length) {
+        const ultimo = dias.sort((a, b) => aperturas[b] - aperturas[a])[0];
+        txt += " Rocío abrió " + dias.length + (dias.length === 1 ? " sorpresa" : " sorpresas") +
+          ". La última fue la del " + ultimo + ", el " + formatoApertura.format(aperturas[ultimo]) + ".";
+      } else {
+        txt += " Rocío todavía no abrió ninguna.";
+      }
+      $("bajada").textContent = txt;
     } else if (mismoMes && diaHoy <= 24) {
       $("bajada").textContent = "Una sorpresa por día hasta Navidad. Hoy podés abrir la del " + diaHoy + " y todas las anteriores.";
     } else if (pasado) {
@@ -163,8 +192,10 @@
       if (editando) {
         const llena = Boolean(puertas[dia]);
         if (!llena) boton.classList.add("vacia");
-        boton.innerHTML = htmlForma(forma, dia) + (llena ? "" : lapizSVG);
-        boton.setAttribute("aria-label", "Editar " + nombre + " del " + dia + " de " + nombreMes + (llena ? "" : ", vacío"));
+        boton.innerHTML = htmlForma(forma, dia) + (llena ? "" : lapizSVG) +
+          (aperturas[dia] ? '<span class="visto"><span class="visto-txt">Abierto</span></span>' : "");
+        boton.setAttribute("aria-label", "Editar " + nombre + " del " + dia + " de " + nombreMes + (llena ? "" : ", vacío") +
+          (aperturas[dia] ? ", Rocío lo abrió el " + formatoApertura.format(aperturas[dia]) : ""));
         boton.addEventListener("click", () => abrirEditor(dia, colorVentana));
       } else {
         const disponible = llegoElDia(dia);
@@ -198,6 +229,7 @@
     }
     const yaEstaba = boton.classList.contains("abierto");
     boton.classList.add("abierto");
+    if (!yaEstaba) registrarApertura(dia);
     guardarAbierta(dia);
     const espera = yaEstaba || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750;
     setTimeout(() => abrirSorpresa(puertas[dia], dia, color, boton), espera);
@@ -277,6 +309,9 @@
     const p = puertas[dia] || { tipo: "mensaje" };
     $("form-editor").style.setProperty("--color", color);
     $("editor-dia").textContent = "Sorpresa del " + dia + " de " + nombreMes;
+    $("editor-visto").textContent = aperturas[dia]
+      ? "Rocío la abrió el " + formatoApertura.format(aperturas[dia]) + "."
+      : "Rocío todavía no la abrió.";
     form.querySelector('input[name="tipo"][value="' + p.tipo + '"]').checked = true;
     $("campo-titulo").value = p.titulo || "";
     $("campo-texto").value = p.texto || "";
