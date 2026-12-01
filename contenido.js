@@ -1,6 +1,8 @@
 // =====================================================
-//  CONTENIDO DEL CALENDARIO
-//  Este es el único archivo que tenés que editar.
+//  CONTENIDO DE EJEMPLO
+//  Se usa solo mientras Supabase no está configurado en config.js.
+//  Cuando lo conectes, el contenido se edita desde la página
+//  entrando como Tomás.
 //
 //  Cada puerta tiene un "tipo":
 //    "mensaje" -> un texto largo (podés usar varias líneas)
@@ -12,15 +14,6 @@
 //  Ojo: el sitio es público. No subas fotos ni textos que
 //  no quieras que vea cualquiera que tenga el link.
 // =====================================================
-
-const CONFIG = {
-  nombre: "Rocío",
-  anio: 2026,
-  mes: 12, // diciembre
-  // true = todas las puertas abiertas, para que pruebes cómo se ve.
-  // Acordate de ponerlo en false antes de mandarle el link.
-  modoPrueba: true,
-};
 
 const PUERTAS = [
   { dia: 1,  tipo: "mensaje", titulo: "Empieza la cuenta", texto: "PLACEHOLDER: Hoy arranca diciembre y arranca esto. Cada día vas a poder abrir una puerta nueva, hasta Navidad.\n\nNo hagas trampa." },

@@ -187,6 +187,7 @@ main { max-width: 62rem; margin: 0 auto; padding: 0 1rem 4rem; }
 /* ---------- Sorpresa (ventana) ---------- */
 .sorpresa {
   border: 0;
+  overflow: auto;
   padding: 0;
   background: transparent;
   width: min(34rem, calc(100% - 2rem));
@@ -267,7 +268,7 @@ main { max-width: 62rem; margin: 0 auto; padding: 0 1rem 4rem; }
 }
 .vale-detalle { margin: 0; font-style: italic; }
 
-.cerrar {
+.boton {
   font: inherit;
   font-weight: 600;
   padding: .6rem 1.3rem;
@@ -277,8 +278,132 @@ main { max-width: 62rem; margin: 0 auto; padding: 0 1rem 4rem; }
   color: var(--tinta);
   cursor: pointer;
 }
-.cerrar:hover { background: var(--tinta); color: var(--papel); }
-.cerrar:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+.boton:hover { background: var(--tinta); color: var(--papel); }
+.boton:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+
+.boton:disabled { opacity: .6; cursor: wait; }
+.boton-lleno { background: var(--tinta); color: var(--papel); }
+.boton-lleno:hover { background: #4a2f29; }
+.boton-claro { border-color: var(--texto-pared); color: var(--texto-pared); }
+.boton-claro:hover { background: var(--texto-pared); color: var(--pared); }
+.acciones { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+
+.enlace {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: .3rem 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.enlace:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.peligro { color: #a3291a; margin-left: auto; }
+
+[hidden] { display: none !important; }
+
+/* ---------- Inicio: ¿quién entra? ---------- */
+.inicio {
+  min-height: 100vh;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.titulo-grande {
+  font-size: clamp(2.4rem, 9vw, 4rem);
+  margin-bottom: 2rem;
+}
+.quien { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.quien-boton {
+  aspect-ratio: 3 / 4;
+  border: 0;
+  border-radius: 50% 50% 8px 8px / 28% 28% 8px 8px;
+  font-family: "Caprasimo", Georgia, serif;
+  font-size: clamp(1.3rem, 5vw, 2rem);
+  color: var(--tinta);
+  cursor: pointer;
+  box-shadow: 3px 4px 0 rgba(0,0,0,.25), inset 0 0 0 10px rgba(255,255,255,.12);
+  transition: transform .15s;
+}
+.quien-boton:hover { transform: translateY(-3px); }
+.quien-boton:focus-visible { outline: 4px solid var(--amarillo); outline-offset: 5px; }
+.quien-rocio { background: var(--rosa); }
+.quien-tomas { background: var(--azul); color: var(--papel); }
+
+.login {
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: 18px;
+  padding: 1.5rem;
+  display: grid;
+  gap: .6rem;
+}
+.login label, .formulario label { font-weight: 600; }
+
+input[type="text"], input[type="password"], textarea {
+  width: 100%;
+  font: inherit;
+  padding: .6rem .75rem;
+  border: 2px solid #b9a39b;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tinta);
+}
+input:focus-visible, textarea:focus-visible { outline: 3px solid var(--azul); outline-offset: 1px; border-color: var(--azul); }
+input[type="file"] { font: inherit; max-width: 100%; }
+textarea { resize: vertical; }
+
+.error { margin: 0; color: #a3291a; font-weight: 600; min-height: 1.2em; }
+.error:empty { min-height: 0; }
+
+/* ---------- Modo edición ---------- */
+.barra-editor {
+  background: var(--pared-sombra);
+  padding: .75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.barra-editor p { margin: 0; }
+.barra-editor .boton { padding: .4rem 1rem; }
+
+.puerta.vacia {
+  background: transparent;
+  box-shadow: inset 0 0 0 3px var(--color);
+  color: var(--texto-pared);
+}
+.puerta.vacia::before, .puerta.vacia::after { display: none; }
+.puerta.vacia .candado { opacity: .8; color: var(--color); }
+.editando .hueco { background: transparent; box-shadow: none; }
+.editando .hueco-adentro { display: none; }
+.puerta .chapa { color: var(--tinta); }
+
+.formulario { display: grid; gap: 1rem; }
+.formulario > * { min-width: 0; }
+.formulario h2 { margin: 0; }
+.tipos { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.tipos legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
+.tipos label {
+  font-weight: 400;
+  border: 2px solid #b9a39b;
+  border-radius: 999px;
+  padding: .35rem .9rem;
+  cursor: pointer;
+}
+.tipos input { accent-color: var(--tinta); }
+.tipos label:has(input:checked) { border-color: var(--tinta); background: #f3e4da; font-weight: 600; }
+.tipos label:has(input:focus-visible) { outline: 3px solid var(--azul); outline-offset: 2px; }
+.campo { display: grid; gap: .35rem; }
+.ayuda { font-weight: 400; color: #6b4a42; }
+.foto-actual { width: 8rem; border-radius: 8px; }
+
+.pie { text-align: center; padding: 0 1rem 2.5rem; opacity: .8; }
 
 /* ---------- Celular ---------- */
 @media (max-width: 720px) {

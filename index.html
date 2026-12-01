@@ -11,25 +11,116 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <header class="cabecera">
-    <h1 id="titulo">Diciembre para Rocío</h1>
-    <p class="bajada">Una puerta por día, hasta Navidad. Hoy podés abrir la del <span id="hoy">día de hoy</span>.</p>
-  </header>
+  <!-- Pantalla de inicio: ¿quién entra? -->
+  <section class="inicio" id="pantalla-inicio" hidden>
+    <h1 class="titulo-grande">¿Quién toca el timbre?</h1>
+    <div class="quien">
+      <button type="button" class="quien-boton quien-rocio" id="soy-rocio">Soy Rocío</button>
+      <button type="button" class="quien-boton quien-tomas" id="soy-tomas">Soy Tomás</button>
+    </div>
+  </section>
 
-  <main>
-    <ol class="fachada" id="fachada" aria-label="Puertas del calendario"></ol>
-  </main>
+  <!-- Login de Tomás -->
+  <section class="inicio" id="pantalla-login" hidden>
+    <h1 class="titulo-grande">Hola, Tomás</h1>
+    <form class="login" id="form-login">
+      <label for="clave">Contraseña</label>
+      <input type="password" id="clave" autocomplete="current-password" required>
+      <p class="error" id="error-login" role="alert"></p>
+      <div class="acciones">
+        <button type="submit" class="boton boton-lleno" id="entrar">Entrar a editar</button>
+        <button type="button" class="boton" id="volver-inicio">Volver</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Calendario -->
+  <div id="pantalla-calendario" hidden>
+    <div class="barra-editor" id="barra-editor" hidden>
+      <p>Estás editando. Tocá una puerta para cambiar lo que hay adentro.</p>
+      <div class="acciones">
+        <button type="button" class="boton boton-claro" id="ver-como-rocio">Ver como Rocío</button>
+        <button type="button" class="boton boton-claro" id="salir">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <header class="cabecera">
+      <h1 id="titulo">Diciembre para Rocío</h1>
+      <p class="bajada" id="bajada"></p>
+    </header>
+
+    <main>
+      <ol class="fachada" id="fachada" aria-label="Puertas del calendario"></ol>
+    </main>
+
+    <footer class="pie">
+      <button type="button" class="enlace" id="cambiar-quien">Cambiar quién entra</button>
+    </footer>
+  </div>
 
   <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
 
+  <!-- Contenido de una puerta -->
   <dialog class="sorpresa" id="sorpresa" aria-labelledby="sorpresa-dia">
     <div class="sorpresa-papel">
       <p class="sorpresa-dia" id="sorpresa-dia"></p>
       <div id="sorpresa-cuerpo"></div>
-      <button type="button" class="cerrar" id="cerrar">Cerrar</button>
+      <button type="button" class="boton" id="cerrar">Cerrar</button>
     </div>
   </dialog>
 
+  <!-- Editor de una puerta -->
+  <dialog class="sorpresa" id="editor" aria-labelledby="editor-dia">
+    <form class="sorpresa-papel formulario" id="form-editor">
+      <h2 id="editor-dia"></h2>
+
+      <fieldset class="tipos">
+        <legend>¿Qué hay detrás de la puerta?</legend>
+        <label><input type="radio" name="tipo" value="mensaje" checked> Mensaje</label>
+        <label><input type="radio" name="tipo" value="frase"> Frase</label>
+        <label><input type="radio" name="tipo" value="foto"> Foto</label>
+        <label><input type="radio" name="tipo" value="vale"> Vale</label>
+      </fieldset>
+
+      <div class="campo" data-para="mensaje">
+        <label for="campo-titulo">Título</label>
+        <input type="text" id="campo-titulo" maxlength="80">
+      </div>
+      <div class="campo" data-para="foto">
+        <label for="campo-foto">Foto</label>
+        <img class="foto-actual" id="foto-actual" alt="" hidden>
+        <input type="file" id="campo-foto" accept="image/*">
+      </div>
+      <div class="campo" data-para="foto">
+        <label for="campo-alt">Qué se ve en la foto <span class="ayuda">(para lectores de pantalla)</span></label>
+        <input type="text" id="campo-alt" maxlength="150">
+      </div>
+      <div class="campo" data-para="vale">
+        <label for="campo-vale">Vale por…</label>
+        <input type="text" id="campo-vale" maxlength="80" placeholder="un desayuno en la cama">
+      </div>
+      <div class="campo" data-para="vale">
+        <label for="campo-detalle">Condiciones <span class="ayuda">(opcional)</span></label>
+        <input type="text" id="campo-detalle" maxlength="120" placeholder="Canjeable cualquier domingo">
+      </div>
+      <div class="campo" data-para="mensaje frase foto">
+        <label for="campo-texto" id="etiqueta-texto">Mensaje</label>
+        <textarea id="campo-texto" rows="6"></textarea>
+      </div>
+
+      <p class="error" id="error-editor" role="alert"></p>
+
+      <div class="acciones">
+        <button type="submit" class="boton boton-lleno" id="guardar">Guardar</button>
+        <button type="button" class="boton" id="previa">Vista previa</button>
+        <button type="button" class="boton" id="cancelar">Cancelar</button>
+        <button type="button" class="enlace peligro" id="vaciar">Vaciar puerta</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
   <script src="contenido.js"></script>
   <script src="app.js"></script>
 </body>
