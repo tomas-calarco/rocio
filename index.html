@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diciembre para Rocío</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Karla:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <h1 id="titulo">Diciembre para Rocío</h1>
+    <p class="bajada">Una puerta por día, hasta Navidad. Hoy podés abrir la del <span id="hoy">día de hoy</span>.</p>
+  </header>
+
+  <main>
+    <ol class="fachada" id="fachada" aria-label="Puertas del calendario"></ol>
+  </main>
+
+  <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+
+  <dialog class="sorpresa" id="sorpresa" aria-labelledby="sorpresa-dia">
+    <div class="sorpresa-papel">
+      <p class="sorpresa-dia" id="sorpresa-dia"></p>
+      <div id="sorpresa-cuerpo"></div>
+      <button type="button" class="cerrar" id="cerrar">Cerrar</button>
+    </div>
+  </dialog>
+
+  <script src="contenido.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
