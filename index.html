@@ -7,16 +7,22 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Karla:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Karla:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <!-- Pantalla de inicio: ¿quién entra? -->
   <section class="inicio" id="pantalla-inicio" hidden>
-    <h1 class="titulo-grande">¿Quién toca el timbre?</h1>
+    <h1 class="titulo-grande">¿Quién viene a abrir regalos?</h1>
     <div class="quien">
-      <button type="button" class="quien-boton quien-rocio" id="soy-rocio">Soy Rocío</button>
-      <button type="button" class="quien-boton quien-tomas" id="soy-tomas">Soy Tomás</button>
+      <button type="button" class="quien-boton" id="soy-rocio" style="--color: #C8233A; --cinta: var(--dorado)">
+        <span class="forma regalo" aria-hidden="true"><svg class="lazo" viewBox="0 0 60 30"><path d="M30 28C22 10 4 2 3 12c-1 9 14 13 27 16zm0 0C38 10 56 2 57 12c1 9-14 13-27 16z" fill="currentColor"/><circle cx="30" cy="27" r="5" fill="currentColor"/></svg></span>
+        <span class="nombre">Soy Rocío</span>
+      </button>
+      <button type="button" class="quien-boton" id="soy-tomas" style="--color: #FBEFE3">
+        <span class="forma sobre" aria-hidden="true"><span class="carta"></span><span class="bolsillo"></span><span class="solapa"></span><span class="sello"></span></span>
+        <span class="nombre">Soy Tomás</span>
+      </button>
     </div>
   </section>
 
@@ -37,7 +43,7 @@
   <!-- Calendario -->
   <div id="pantalla-calendario" hidden>
     <div class="barra-editor" id="barra-editor" hidden>
-      <p>Estás editando. Tocá una puerta para cambiar lo que hay adentro.</p>
+      <p>Estás editando. Tocá un regalo o un sobre para cambiar lo que hay adentro.</p>
       <div class="acciones">
         <button type="button" class="boton boton-claro" id="ver-como-rocio">Ver como Rocío</button>
         <button type="button" class="boton boton-claro" id="salir">Cerrar sesión</button>
@@ -50,7 +56,7 @@
     </header>
 
     <main>
-      <ol class="fachada" id="fachada" aria-label="Puertas del calendario"></ol>
+      <ol class="mosaico" id="mosaico" aria-label="Sorpresas del calendario"></ol>
     </main>
 
     <footer class="pie">
@@ -60,7 +66,7 @@
 
   <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
 
-  <!-- Contenido de una puerta -->
+  <!-- Contenido de una sorpresa -->
   <dialog class="sorpresa" id="sorpresa" aria-labelledby="sorpresa-dia">
     <div class="sorpresa-papel">
       <p class="sorpresa-dia" id="sorpresa-dia"></p>
@@ -69,13 +75,13 @@
     </div>
   </dialog>
 
-  <!-- Editor de una puerta -->
+  <!-- Editor de una sorpresa -->
   <dialog class="sorpresa" id="editor" aria-labelledby="editor-dia">
     <form class="sorpresa-papel formulario" id="form-editor">
       <h2 id="editor-dia"></h2>
 
       <fieldset class="tipos">
-        <legend>¿Qué hay detrás de la puerta?</legend>
+        <legend>¿Qué hay adentro?</legend>
         <label><input type="radio" name="tipo" value="mensaje" checked> Mensaje</label>
         <label><input type="radio" name="tipo" value="frase"> Frase</label>
         <label><input type="radio" name="tipo" value="foto"> Foto</label>
@@ -114,7 +120,7 @@
         <button type="submit" class="boton boton-lleno" id="guardar">Guardar</button>
         <button type="button" class="boton" id="previa">Vista previa</button>
         <button type="button" class="boton" id="cancelar">Cancelar</button>
-        <button type="button" class="enlace peligro" id="vaciar">Vaciar puerta</button>
+        <button type="button" class="enlace peligro" id="vaciar">Vaciar</button>
       </div>
     </form>
   </dialog>

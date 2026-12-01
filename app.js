@@ -1,6 +1,5 @@
 (function () {
-  const colores = ["--rojo", "--azul", "--amarillo", "--verde", "--rosa", "--violeta"];
-  const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const nombreMes = meses[CONFIG.mes - 1];
   const CLAVE_ABIERTAS = "calendario-abiertas";
   const CLAVE_QUIEN = "calendario-quien";
@@ -85,7 +84,42 @@
 
   // ---------- Calendario ----------
   const candadoSVG = '<svg class="candado" viewBox="0 0 16 20" aria-hidden="true"><rect x="1" y="8" width="14" height="11" rx="2" fill="currentColor"/><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-  const lapizSVG = '<svg class="candado" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L14 3l3 3L7 16z" fill="currentColor"/></svg>';
+  const lapizSVG = '<svg class="lapiz" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L14 3l3 3L7 16z" fill="currentColor"/></svg>';
+  const lazoSVG = '<svg class="lazo" viewBox="0 0 60 30" aria-hidden="true"><path d="M30 28C22 10 4 2 3 12c-1 9 14 13 27 16zm0 0C38 10 56 2 57 12c1 9-14 13-27 16z" fill="currentColor"/><circle cx="30" cy="27" r="5" fill="currentColor"/></svg>';
+
+  // Orden mezclado como un calendario de adviento de verdad.
+  // [día, forma, tamaño]  tamaño: s = chico, w = ancho, t = alto, b = grande
+  const MOSAICO = [
+    [4, "sobre", "s"], [8, "regalo", "s"], [12, "sobre", "s"], [11, "sobre", "s"], [15, "regalo", "t"],
+    [24, "regalo", "b"], [19, "sobre", "s"], [2, "sobre", "s"], [18, "regalo", "s"], [16, "regalo", "s"],
+    [21, "sobre", "s"], [5, "sobre", "w"], [22, "sobre", "s"], [13, "regalo", "t"], [6, "regalo", "t"],
+    [17, "regalo", "w"], [7, "sobre", "s"], [1, "regalo", "w"], [23, "regalo", "t"], [20, "regalo", "s"],
+    [10, "regalo", "s"], [14, "sobre", "w"], [3, "regalo", "s"], [9, "sobre", "w"],
+  ];
+  // [color, cinta, color del número]
+  const ESTILOS_REGALO = [
+    ["#C8233A", "var(--dorado)", "var(--papel)"],
+    ["#FBEFE3", "var(--rojo)", "var(--rojo)"],
+    ["#6E1226", "var(--dorado-claro)", "var(--papel)"],
+    ["#2F6E4C", "#C8233A", "var(--papel)"],
+    ["#F6D3D6", "#C8233A", "var(--rojo-oscuro)"],
+  ];
+  const ESTILOS_SOBRE = [
+    ["#F6D3D6", "var(--rojo-oscuro)"],
+    ["#FBEFE3", "var(--rojo)"],
+    ["#D9B48C", "var(--rojo-oscuro)"],
+    ["#C8233A", "var(--papel)"],
+  ];
+
+  function htmlForma(forma, dia) {
+    if (forma === "regalo") {
+      return '<span class="forma regalo" aria-hidden="true">' + lazoSVG + '<span class="adentro">♥</span>' +
+        (dia === 24 ? '<span class="etiqueta">Nochebuena</span>' : "") +
+        '<span class="num">' + dia + "</span></span>";
+    }
+    return '<span class="forma sobre" aria-hidden="true"><span class="carta"></span><span class="bolsillo"></span>' +
+      '<span class="solapa"></span><span class="sello"></span><span class="num">' + dia + "</span></span>";
+  }
 
   function armarCalendario() {
     const editando = modo === "tomas";
@@ -96,67 +130,76 @@
 
     if (editando) {
       const llenas = Object.keys(puertas).length;
-      $("bajada").textContent = "Tenés " + llenas + " de 24 puertas con algo adentro.";
+      $("bajada").textContent = "Tenés " + llenas + " de 24 sorpresas listas. Los que se ven transparentes están vacíos.";
     } else if (mismoMes && diaHoy <= 24) {
-      $("bajada").textContent = "Una puerta por día, hasta Navidad. Hoy podés abrir la del " + diaHoy + " y todas las anteriores.";
+      $("bajada").textContent = "Una sorpresa por día hasta Navidad. Hoy podés abrir la del " + diaHoy + " y todas las anteriores.";
     } else if (pasado) {
-      $("bajada").textContent = "Ya están todas abiertas. Podés volver a mirarlas cuando quieras.";
+      $("bajada").textContent = "Ya se pueden abrir todas. Volvé a mirarlas cuando quieras.";
     } else {
-      $("bajada").textContent = "Una puerta por día, desde el 1 de " + nombreMes + " hasta Navidad.";
+      $("bajada").textContent = "Una sorpresa por día, desde el 1 de " + nombreMes + " hasta Navidad.";
     }
 
-    const fachada = $("fachada");
-    fachada.replaceChildren();
+    const mosaico = $("mosaico");
+    mosaico.replaceChildren();
+    let nRegalo = 0, nSobre = 0;
 
-    for (let dia = 1; dia <= 24; dia++) {
-      const color = "var(" + colores[(dia - 1) % colores.length] + ")";
+    MOSAICO.forEach(([dia, forma, tam]) => {
+      let color, cinta, num;
+      if (forma === "regalo") { [color, cinta, num] = ESTILOS_REGALO[nRegalo++ % ESTILOS_REGALO.length]; }
+      else { [color, num] = ESTILOS_SOBRE[nSobre++ % ESTILOS_SOBRE.length]; cinta = "var(--rojo)"; }
+      if (dia === 24) { color = "#C99A3A"; cinta = "var(--papel)"; num = "var(--papel)"; }
+
       const li = document.createElement("li");
-      li.className = "hueco";
-      li.innerHTML = '<span class="hueco-adentro" aria-hidden="true">♥</span>';
-
+      li.className = "t-" + tam + (dia === 24 ? " gran-dia" : "");
       const boton = document.createElement("button");
       boton.type = "button";
-      boton.className = "puerta";
+      boton.className = "sorpresa-item";
       boton.style.setProperty("--color", color);
+      boton.style.setProperty("--cinta", cinta);
+      boton.style.setProperty("--num", num);
+      const nombre = forma === "regalo" ? "el regalo" : "el sobre";
+      const colorVentana = forma === "regalo" && color !== "#FBEFE3" && color !== "#F6D3D6" ? color : "var(--rojo)";
 
       if (editando) {
         const llena = Boolean(puertas[dia]);
         if (!llena) boton.classList.add("vacia");
-        boton.innerHTML = '<span class="chapa">' + dia + "</span>" + (llena ? "" : lapizSVG);
-        boton.setAttribute("aria-label", "Editar la puerta del " + dia + " de " + nombreMes + (llena ? "" : ", vacía"));
-        boton.addEventListener("click", () => abrirEditor(dia, color));
+        boton.innerHTML = htmlForma(forma, dia) + (llena ? "" : lapizSVG);
+        boton.setAttribute("aria-label", "Editar " + nombre + " del " + dia + " de " + nombreMes + (llena ? "" : ", vacío"));
+        boton.addEventListener("click", () => abrirEditor(dia, colorVentana));
       } else {
         const disponible = llegoElDia(dia);
-        boton.innerHTML = '<span class="chapa">' + dia + "</span>" + (disponible ? "" : candadoSVG);
+        boton.innerHTML = htmlForma(forma, dia) + (disponible ? "" : candadoSVG);
         if (disponible) {
-          boton.setAttribute("aria-label", "Abrir la puerta del " + dia + " de " + nombreMes);
-          if (dia === diaHoy && !abiertas.includes(dia)) boton.classList.add("de-hoy");
-          if (abiertas.includes(dia)) li.classList.add("abierta");
+          boton.setAttribute("aria-label", "Abrir " + nombre + " del " + dia + " de " + nombreMes);
+          if (dia === diaHoy) {
+            boton.classList.add("de-hoy");
+            boton.insertAdjacentHTML("beforeend", '<span class="hoy">Hoy</span>');
+          }
+          if (abiertas.includes(dia)) boton.classList.add("abierto");
         } else {
           boton.setAttribute("aria-disabled", "true");
-          boton.setAttribute("aria-label", "Puerta " + dia + ", se abre el " + dia + " de " + nombreMes);
+          boton.setAttribute("aria-label", nombre.replace("el ", "") + " " + dia + ", se abre el " + dia + " de " + nombreMes);
         }
-        boton.addEventListener("click", () => tocarPuerta(dia, color, boton, li, disponible));
+        boton.addEventListener("click", () => tocarSorpresa(dia, colorVentana, boton, disponible));
       }
 
       li.appendChild(boton);
-      fachada.appendChild(li);
-    }
+      mosaico.appendChild(li);
+    });
   }
 
-  function tocarPuerta(dia, color, boton, li, disponible) {
+  function tocarSorpresa(dia, color, boton, disponible) {
     if (!disponible) {
       boton.classList.remove("sacudir");
       void boton.offsetWidth;
       boton.classList.add("sacudir");
-      mostrarAviso("Paciencia: esta puerta se abre el " + dia + " de " + nombreMes + ".");
+      mostrarAviso("Todavía no: esta sorpresa se abre el " + dia + " de " + nombreMes + ".");
       return;
     }
-    boton.classList.remove("de-hoy");
-    const yaEstaba = li.classList.contains("abierta");
-    li.classList.add("abierta");
+    const yaEstaba = boton.classList.contains("abierto");
+    boton.classList.add("abierto");
     guardarAbierta(dia);
-    const espera = yaEstaba || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650;
+    const espera = yaEstaba || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750;
     setTimeout(() => abrirSorpresa(puertas[dia], dia, color, boton), espera);
   }
 
@@ -177,7 +220,7 @@
     cuerpo.replaceChildren();
 
     if (!p) {
-      cuerpo.append(texto("p", "texto", "Esta puerta todavía está vacía. Volvé un poco más tarde."));
+      cuerpo.append(texto("p", "texto", "Esta sorpresa todavía está vacía. Volvé un poco más tarde."));
     } else if (p.tipo === "frase") {
       cuerpo.append(texto("blockquote", "", p.texto));
     } else if (p.tipo === "foto") {
@@ -233,7 +276,7 @@
     ultimoFoco = document.activeElement;
     const p = puertas[dia] || { tipo: "mensaje" };
     $("form-editor").style.setProperty("--color", color);
-    $("editor-dia").textContent = "Puerta del " + dia + " de " + nombreMes;
+    $("editor-dia").textContent = "Sorpresa del " + dia + " de " + nombreMes;
     form.querySelector('input[name="tipo"][value="' + p.tipo + '"]').checked = true;
     $("campo-titulo").value = p.titulo || "";
     $("campo-texto").value = p.texto || "";
@@ -322,7 +365,7 @@
       puertas[p.dia] = p;
       $("editor").close();
       armarCalendario();
-      mostrarAviso("Guardaste la puerta del " + p.dia + ".");
+      mostrarAviso("Guardaste la sorpresa del " + p.dia + ".");
     } catch (err) {
       $("error-editor").textContent = "No se pudo guardar. Revisá la conexión y probá de nuevo.";
     } finally {
@@ -335,11 +378,11 @@
     if (!db) return;
     const dia = diaEditando;
     const { error } = await db.from("puertas").delete().eq("dia", dia);
-    if (error) { $("error-editor").textContent = "No se pudo vaciar la puerta. Probá de nuevo."; return; }
+    if (error) { $("error-editor").textContent = "No se pudo vaciar. Probá de nuevo."; return; }
     delete puertas[dia];
     $("editor").close();
     armarCalendario();
-    mostrarAviso("La puerta del " + dia + " quedó vacía.");
+    mostrarAviso("La sorpresa del " + dia + " quedó vacía.");
   });
 
   // ---------- Login ----------
